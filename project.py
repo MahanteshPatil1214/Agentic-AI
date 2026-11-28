@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-llm = ChatGroq(model="llama-3.3-70b-versatile", api_key=os.environ.get("GROQ_API_KEY"),temperature=0.7)
+llm = ChatGroq(model="openai/gpt-oss-20b", api_key=os.environ.get("GROQ_API_KEY"),temperature=0.7)
 
 def editor_node(state:pipelinesstate)->dict:
     """Step 1: cleans up grammer,removes typos,and refines the tone ."""
@@ -51,13 +51,37 @@ def translator_node(state:pipelinesstate)->dict:
 
 
     prompt = (
-        "You are a professional translator. Take this edited text and translate it into the specified language. "
-        "Ensure that the translation is accurate, culturally appropriate, and maintains the original tone and intent. "
-        "Return only the translated text.\n\n"
-        f"Script Text:\n{state['script_text']}"
+       "You are an expert bilingual localization specialist fluent in English and conversational Hindi. "
+       "Translate the following script text into natural, everyday Hinglish (Hindi written strictly in the Roman/Latin alphabet, blended seamlessly with common English words).\n\n"
+       "Follow these rules:\n"
+       "- Script & Vocabulary: Use the Roman alphabet only—do not use Devanagari script. Keep common English nouns, verbs, and tech/modern terms in English where a native urban Indian speaker naturally would.\n"
+       "- Tone & Delivery: Preserve the original tone, pacing, and emotional intent so it sounds natural when spoken aloud.\n"
+       "- Formatting: Keep all original line breaks, speaker labels, timestamps, or stage directions intact (do not translate bracketed cues like [pause] or [music]).\n"
+       "- Output Constraint: Return only the final translated Hinglish text with no introductory remarks, explanations, or quotes.\n\n"
+       f"Script Text:\n{state['script_text']}"
   
     )
 
     response = llm.invoke(prompt)
 
     return{"final_output": response.content.strip()}
+
+
+from langgraph.graph import StateGraph ,START , END
+
+graph = StateGraph(pipelinesstate)
+graph.add_node("editor", editor_node)
+graph.add_node("scriptwriter", scriptwriter_node)
+graph.add_node("translator", translator_node)
+
+graph.add_edge(START, "editor")
+graph.add_edge("editor", "scriptwriter")
+graph.add_edge("scriptwriter", "translator")
+graph.add_edge("translator", END)
+
+app = graph.compile()
+result =app.invoke(
+    {"raw_input": "The Indian monsoon is a seasonal wind system that brings most of the country's annual rainfall between June and September. Driven by temperature differences between the warming Indian landmass and the cooler surrounding oceans, moisture-laden winds sweep in from the Arabian Sea and the Bay of Bengal. This rainfall is vital for agriculture across regions like Karnataka and the Indo-Gangetic Plain, filling reservoirs, recharging groundwater, and supporting crops such as rice, cotton, and sugarcane. A second, smaller phase called the northeast monsoon occurs from October to December, bringing rain mainly to southern and eastern coastal states."}
+    )
+
+print(result['final_output'])
