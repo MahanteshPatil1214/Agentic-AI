@@ -15,3 +15,16 @@ load_dotenv()
 
 llm = ChatGroq(model="llama-3.3-70b-versatile", api_key=os.environ.get("GROQ_API_KEY"),temperature=0.7)
 
+def editor_node(state:pipelinesstate)->dict:
+    """Step 1: cleans up grammer,removes typos,and refines the tone ."""
+
+    prompt = (
+        "You are an expert copyeditor. Clean up the following raw text. "
+        "Fix any grammatical errors, spelling mistakes, and smooth out the transition "
+        "while keeping the core message intact. Return only the edited text.\n\n"
+        f"Text:\n{state['raw_input']}"
+    )
+
+    response = llm.invoke(prompt)
+
+    return{"edited_text": response.content.strip()}
