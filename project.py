@@ -44,3 +44,20 @@ def scriptwriter_node(state:pipelinesstate)->dict:
     response = llm.invoke(prompt)
 
     return{"script_text": response.content.strip()}
+
+def translator_node(state:pipelinesstate)->dict:
+    """Stage 3: Translates the script into the specified language."""
+    print("\n--- [Stage 3] Executing  Hinglish Translator Node ---")
+
+
+    prompt = (
+        "You are a professional translator. Take this edited text and translate it into the specified language. "
+        "Ensure that the translation is accurate, culturally appropriate, and maintains the original tone and intent. "
+        "Return only the translated text.\n\n"
+        f"Script Text:\n{state['script_text']}"
+  
+    )
+
+    response = llm.invoke(prompt)
+
+    return{"final_output": response.content.strip()}
