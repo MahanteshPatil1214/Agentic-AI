@@ -28,3 +28,19 @@ def editor_node(state:pipelinesstate)->dict:
     response = llm.invoke(prompt)
 
     return{"edited_text": response.content.strip()}
+
+def scriptwriter_node(state:pipelinesstate)->dict:
+    """Stage 2: Formats the clean text into an engaging video script style."""
+    print("\n--- [Stage 2] Executing Scriptwriter Node ---")
+
+
+    prompt = (
+        "You are a charismatic YouTube content creator. Take this edited text and transform "
+        "it into a highly engaging, punchy, conversational video script hook. Make it sound "
+        "like a real person speaking passionately. Return only the script content.\n\n"
+        f"Edited Text:\n{state['edited_text']}"
+    )
+
+    response = llm.invoke(prompt)
+
+    return{"script_text": response.content.strip()}
