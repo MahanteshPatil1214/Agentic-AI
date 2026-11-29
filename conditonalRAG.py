@@ -102,5 +102,15 @@ def response_generator_node(state: State) -> dict:
 
     response = llm.invoke(prompt)
 
-    return {"messages": [response.content.strip()]}
+    return {"messages": [("ai", response.content.strip())]}
+
+def route_querry(state: State) -> dict:
+    """Routes the query to the appropriate retriever node based on the classified querry type."""
+    querry_type = state['querry_type']
+    if querry_type == "Academic Paper":
+        return academic_retriver_node(state)
+    elif querry_type == "Fee Structure":
+        return fee_retriver_node(state)
+    else:
+        return general_retriver_node(state)
 
