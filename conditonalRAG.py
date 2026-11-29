@@ -58,3 +58,13 @@ def classifier_node(state: State) -> dict:
         category = "Other"
 
     return {"querry_type": category}
+
+def academic_retriver_node(state: State) -> dict:
+    """Stage 2: Retrieves relevant context from the academic paper based on the user input."""
+    print("\n--- [Stage 2] Executing Academic Paper Retriever Node ---")
+
+    user_input = state['messages'][-1]['content']
+    retrieved_docs = acedmic_retriever.get_relevant_documents(user_input)
+    retrieved_context = "\n\n".join([doc.page_content for doc in retrieved_docs])
+
+    return {"retrived_context": retrieved_context}
