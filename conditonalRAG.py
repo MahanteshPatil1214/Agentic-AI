@@ -32,3 +32,29 @@ class State(TypedDict):
     messages : Annotated[list, add_message]
     querry_type : str
     retrived_context : str
+
+
+def classifier_node(state: State) -> dict:
+    """Stage 1: Classifies the querry type based on the user input."""
+    print("\n--- [Stage 1] Executing Querry Classifier Node ---")
+
+    prompt = (
+        "You are an expert content classifier. Based on the following user input, classify the querry into one of the following categories:\n"
+        "1. Academic Paper\n"
+        "2. Fee Structure\n"
+        "3. Other\n\n"
+        "Return only the category name as a string.\n\n"
+        f"User Input:\n{state['messages'][-1]['content']}"
+    )
+
+    response = llm.invoke(prompt)
+
+    category = response.content.strip()
+    if "academic" in category.lower():
+        category = "Academic Paper"
+    elif "fee" in category.lower():
+        category = "Fee Structure"
+    else:
+        category = "Other"
+
+    return {"querry_type": category}
