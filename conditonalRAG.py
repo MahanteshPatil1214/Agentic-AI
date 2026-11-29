@@ -89,3 +89,18 @@ def general_retriver_node(state: State) -> dict:
 
     return {"retrived_context": retrieved_context}
 
+def response_generator_node(state: State) -> dict:
+    """Stage 5: Generates a response based on the retrieved context and user input."""
+    print("\n--- [Stage 5] Executing Response Generator Node ---")
+
+    prompt = (
+        "You are an expert content responder. Based on the following retrieved context and user input, generate a clear and concise response.\n\n"
+        f"Retrieved Context:\n{state['retrived_context']}\n\n"
+        f"User Input:\n{state['messages'][-1]['content']}\n\n"
+        "Return only the response content."
+    )
+
+    response = llm.invoke(prompt)
+
+    return {"messages": [response.content.strip()]}
+
