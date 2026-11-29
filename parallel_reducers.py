@@ -6,7 +6,7 @@ from langgraph.graph import StateGraph,START,END
 
 load_dotenv()
 
-llm=ChatGroq(llm="openai/gpt-oss-20b", api_key=os.environ.get("GROQ_API_KEY"),temperature=0.1)
+llm=ChatGroq(model="openai/gpt-oss-20b", api_key=os.environ.get("GROQ_API_KEY"),temperature=0.5)
 
 def merge_score_dicts(exsting :  dict , newupdate : dict)-> dict:
     if exsting is None:
@@ -90,3 +90,16 @@ builder.add_edge(START, "culture")
 builder.add_edge("toxicity", END)
 builder.add_edge("copyright", END)  
 builder.add_edge("culture", END)
+
+app=builder.compile()
+
+sample_script = """
+Hey everyone! Welcome back to my channel. Today, we're diving into the fascinating world of AI and how it's changing our lives. But before we get started, I want to remind you to like, subscribe, and hit that notification bell so you never miss an update. Let's get into it!"""
+
+initial_state = {
+    "raw_input": sample_script,
+    "safety_score": {}
+}
+final_result = app.invoke(initial_state)
+
+print(final_result["safety_score"])
