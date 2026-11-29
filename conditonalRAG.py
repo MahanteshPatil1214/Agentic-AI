@@ -79,3 +79,13 @@ def fee_retriver_node(state: State) -> dict:
 
     return {"retrived_context": retrieved_context}
 
+def general_retriver_node(state: State) -> dict:
+    """Stage 4: Handles general queries that do not fall into the academic or fee categories."""
+    print("\n--- [Stage 4] Executing General Query Handler Node ---")
+
+    # For general queries, we can simply return the user input as context
+    user_input = state['messages'][-1]['content']
+    retrieved_context = f"General query received: {user_input}"
+
+    return {"retrived_context": retrieved_context}
+
