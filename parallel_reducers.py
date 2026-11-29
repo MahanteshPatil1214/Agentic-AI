@@ -76,3 +76,17 @@ def culture_node(state:AnalyzerState)->dict:
         safety_score = 0  # Indicate an error in parsing
 
     return {"safety_score": {"cultural_sensitivity": safety_score}}
+
+builder = StateGraph(AnalyzerState)
+
+builder.add_node("toxicity", toxicity_node)
+builder.add_node("copyright", copyright_node)   
+builder.add_node("culture", culture_node)
+
+builder.add_edge(START, "toxicity")
+builder.add_edge(START, "copyright")
+builder.add_edge(START, "culture")
+
+builder.add_edge("toxicity", END)
+builder.add_edge("copyright", END)  
+builder.add_edge("culture", END)
