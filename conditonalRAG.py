@@ -108,9 +108,25 @@ def route_querry(state: State) -> dict:
     """Routes the query to the appropriate retriever node based on the classified querry type."""
     querry_type = state['querry_type']
     if querry_type == "Academic Paper":
-        return academic_retriver_node(state)
+        return "academic_rag"
     elif querry_type == "Fee Structure":
-        return fee_retriver_node(state)
+        return "fee_rag"
     else:
-        return general_retriver_node(state)
+        return "general"
 
+
+graph = StateGraph(State)
+graph.add_node("classifier", classifier_node)
+graph.add_node("academic_rag", academic_retriver_node)
+graph.add_node("fee_rag", fee_retriver_node)
+graph.add_node("general", general_retriver_node)
+graph.add_node("response_generator", response_generator_node)
+
+graph.add_conditional_edge(START, "classifier")
+graph.add_conditional_edges(
+    "classifier",route_querry
+)
+graph.add_edge("academic_rag", "response_generator")
+graph.add_edge("fee_rag", "response_generator")
+graph.add_edge("general", "response_generator")
+graph.add_edge("response_generator", END)
