@@ -68,3 +68,14 @@ def academic_retriver_node(state: State) -> dict:
     retrieved_context = "\n\n".join([doc.page_content for doc in retrieved_docs])
 
     return {"retrived_context": retrieved_context}
+
+def fee_retriver_node(state: State) -> dict:
+    """Stage 3: Retrieves relevant context from the fee structure document based on the user input."""
+    print("\n--- [Stage 3] Executing Fee Structure Retriever Node ---")
+
+    user_input = state['messages'][-1]['content']
+    retrieved_docs = fee_retriever.get_relevant_documents(user_input)
+    retrieved_context = "\n\n".join([doc.page_content for doc in retrieved_docs])
+
+    return {"retrived_context": retrieved_context}
+
