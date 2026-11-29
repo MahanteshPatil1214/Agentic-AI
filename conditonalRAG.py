@@ -130,3 +130,22 @@ graph.add_edge("academic_rag", "response_generator")
 graph.add_edge("fee_rag", "response_generator")
 graph.add_edge("general", "response_generator")
 graph.add_edge("response_generator", END)
+
+
+print("\n--- Compiling the Graph ---")
+print("which programme are you in")
+choice = input()
+app = graph.compile()
+print("Great ur set as a {programme} student.")
+
+while True:
+    user_query = input("you:")
+    if user_query.lower() in ["exit","quit"]:
+        break
+
+    result = app.invoke({
+        "programme" :choice,
+        "messages": [("human",user_query)]
+    })
+
+    print(f"assistant:{result['messages'][-1].content}")
