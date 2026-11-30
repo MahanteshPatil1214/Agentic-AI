@@ -4,10 +4,7 @@ from typing import TypedDict, Annotated
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
 from langgraph.graph import StateGraph, START, END
-from langgraph.graph.message import add_message
-from langchain_community.document_loaders import PyPDFLoader
-from langchain.text_splitters import RecursiveCharacterTextSplitter
-from langchain_huggingface import HuggingFaceEmbeddings
+from langgraph.graph.message import add_messages
 from langchain_community.vectorstores import FAISS
 from langgraph.prebuilt import ToolNode
 from langchain_tavily import TavilySearch
@@ -25,9 +22,9 @@ revier_llm = ChatGroq(model="openai/gpt-oss-20b",temperature=0.2)
 
 class State(TypedDict):
     topic:str
-    messages : Annotated[list,add_message]
+    messages : Annotated[list,add_messages]
     draft : str
-    reviwer_feedback : str
+    review_feedback : str
     is_approved : bool
     attempt : int
 
@@ -45,7 +42,7 @@ WRITER_SYSTEM_PROMPT = (
     "engagement. Do not use hashtags."
 )
 
-def writer_node(state : state) -> dict:
+def writer_node(state : State) -> dict:
     """Writes the linkDin post .can call Tavily to search first."""
     attempt = state.get("attempt",0) + 1
     topic = state["topic"]
@@ -171,4 +168,38 @@ graph.add_conditional_edges(
     "reviewer",should_use_tool
 )
 
-graph.complie()
+app = graph.compile()
+
+print("=" * 55)
+print("Welcome to the LinkedIn Post Generator")
+print("=" * 55)
+print("\nThis tool will draft a LinkedIn post for you, review it")
+print("itself, and iterate until it's publish-ready.")
+
+print("=" * 55)
+
+topic = input("\nWhat topic do you want a LinkedIn post about?\n> ").strip()
+
+if not topic:
+    print("\nNo topic given. Exiting.")
+else:
+    print("\nStarting generation...\n")
+
+    initial_state = {
+        "topic": topic,
+        "messages": [],
+        "draft": "",
+        "review_feedback": "",
+        "is_approved": False,
+        "attempt": 0,
+    }
+
+    final_state = app.invoke(initial_state)
+
+    print("\n" + "=" * 55)
+    print("FINAL LINKEDIN POST")
+    print("=" * 55)
+    print(final_state["draft"])
+    print("=" * 55)
+    print(f"Total attempts: {final_state['attempt']}")
+    print(f"Approved: {final_state['is_approved']}")
