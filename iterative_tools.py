@@ -83,3 +83,55 @@ def extract_draft_node(state:State)->dict:
     print("\n\n genrerated post \n {draft} \n")
 
     return {"draft":draft }
+
+REVIEWER_SYSTEM_PROMPT = (
+    "You are a strict LinkedIn content reviewer. You judge whether a "
+    "post is publish-ready. Evaluate against these criteria:\n"
+    "1. Strong hook in the first line\n"
+    "2. One clear, valuable takeaway\n"
+    "3. Easy to skim - uses short paragraphs\n"
+    "4. Roughly 150-200 words\n"
+    "5. Ends with an engaging question or CTA\n"
+    "6. Professional but human tone (not corporate-robotic)\n"
+    "7. No hashtags\n\n"
+    "Respond in exactly this format:\n"
+    "VERDICT: APPROVED or REJECTED\n"
+    "FEEDBACK: <one short paragraph explaining why>\n\n"
+    "Be strict but fair. Approve only if the post genuinely meets all "
+    "criteria. Reject if even one criterion is clearly missing."
+)
+
+def reviewer_node(state:State)->dict:
+    """review the draft and decides: approve or reject with feedback."""
+
+    draft=state['draft']
+
+    prompt =(
+        f"review this Linkedin post draft:\n"
+        f"{draft}\n"
+        f"five your reviwes"
+    )
+
+    response = revier_llm.invoke(
+        [("system",REVIEWER_SYSTEM_PROMPT),("human",prompt)]
+    )
+
+    review_text = response.content.strip()
+
+    is_approved = "APPROVED" in review_text.upper().split("FEEDBACK")[0]
+
+    is_approved = "APPROVED" in review_text.upper().split("FEEDBACK:")[0]
+
+    if "FEEDBACK:" in review_text:
+       feedback = review_text.split("FEEDBACK:", 1)[1].strip()
+    else:
+       feedback = review_text
+
+    verdict = "APPROVED" if is_approved else "REJECTED"
+    print(f"[Verdict: {verdict}]")
+    print(f"[Feedback: {feedback}]")
+
+    return {
+    "review_feedback": feedback,
+    "is_approved": is_approved,
+    }
