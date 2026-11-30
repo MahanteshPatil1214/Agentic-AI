@@ -153,3 +153,22 @@ def should_stop_looping(state:State):
         return END
 
     return "writer"
+
+graph = StateGraph(State)
+
+graph.add_node("writer",writer_node)
+graph.add_node("tools",tool_node)
+graph.add_node("extract_draft",extract_draft_node)
+graph.add_node("reviewer",reviewer_node)
+
+graph.add_edge(START,"writer")
+graph.add_conditional_edges(
+    "writer" ,should_use_tool
+)
+graph.add_edge("tools","reviewer")
+graph.add_edge("extract_draft","reviewer")
+graph.add_conditional_edges(
+    "reviewer",should_use_tool
+)
+
+graph.complie()
