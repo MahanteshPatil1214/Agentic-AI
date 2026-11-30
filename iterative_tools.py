@@ -71,3 +71,15 @@ def writer_node(state : state) -> dict:
         "messages" : [("human",user_message),response],
         "attempt" :attempt
     }
+
+
+tool_node = ToolNode(tools)
+
+def extract_draft_node(state:State)->dict:
+    """After the writer finishes tool calls,pulls the final text out as the draft."""
+
+    last_message = state['messages'][-1]
+    draft = last_message.content
+    print("\n\n genrerated post \n {draft} \n")
+
+    return {"draft":draft }
