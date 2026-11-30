@@ -31,3 +31,43 @@ class State(TypedDict):
     is_approved : bool
     attempt : int
 
+#nodes
+WRITER_SYSTEM_PROMPT = (
+    "You are an expert LinkedIn content writer. Your job is to write "
+    "engaging, professional LinkedIn posts about the given topic. "
+    "If the topic requires up-to-date information, statistics, or "
+    "current trends, use the web search tool to gather fresh context "
+    "before writing. If you have already received feedback on a "
+    "previous draft, carefully address every point in the new draft. "
+    "Rules for good LinkedIn posts: strong hook in the first line, "
+    "1 clear takeaway, easy to skim (short paragraphs), around "
+    "150-200 words, ends with a question or call-to-action to invite "
+    "engagement. Do not use hashtags."
+)
+
+def writer_node(state : state) -> dict:
+    """Writes the linkDin post .can call Tavily to search first."""
+    attempt = state.get("attempt",0) + 1
+    topic = state["topic"]
+    previous_feedback = state["review_feedback"]
+
+    if attempt == 1:
+        user_message = (
+            f"Write a Linkdin post on this topic {topic}"
+            f"if u need current info search the web first"
+        )
+    else :
+        user_message = (
+            f"your previous draft on '{topic}' was rejected"
+            f"here is the reviewer's feeback \n\n {previous_feedback}\n\n"
+            f"write a new, improved draft that fixes evry issue mentioned"
+            f"do not repeat the same mistake"
+        )
+
+    messages = [("system",WRITER_SYSTEM_PROMPT),("human",user_message)]
+    response = writer_llm_with_tools.invoke(messages)
+
+    return{
+        "messages" : [("human",user_message),response],
+        "attempt" :attempt
+    }
