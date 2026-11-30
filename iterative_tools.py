@@ -142,3 +142,14 @@ def should_use_tool(state:State):
     if getattr(last_messages,'tool_calls',None):
         return "tools"
     return "extract_draft"
+
+def should_stop_looping(state:State):
+    if state['is_approved']:
+        print("Post has been approved \n")
+        return END
+
+    if state['attempt'] >=3:
+        print("reached max attempt")
+        return END
+
+    return "writer"
