@@ -135,3 +135,10 @@ def reviewer_node(state:State)->dict:
     "review_feedback": feedback,
     "is_approved": is_approved,
     }
+
+def should_use_tool(state:State):
+    last_messages = state['messages'][-1]
+
+    if getattr(last_messages,'tool_calls',None):
+        return "tools"
+    return "extract_draft"
